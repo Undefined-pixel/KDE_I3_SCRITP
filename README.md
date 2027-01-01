@@ -67,10 +67,11 @@ This needs `~/.config/i3/scripts/audio-device-switch` plus `pactl`, `wpctl`, `jq
 |---|---|
 | <kbd>Meta</kbd> + <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> or arrow keys | Move focus |
 | <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> | Move window |
-| <kbd>Meta</kbd> + <kbd>Shift</kbd> + arrow keys | Resize |
+| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>←</kbd> / <kbd>→</kbd> | Make narrower / wider |
+| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>↑</kbd> / <kbd>↓</kbd> | Make shorter / taller |
 | <kbd>Meta</kbd> + <kbd>F</kbd> | Fullscreen |
 | <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> or <kbd>F</kbd> | Toggle floating |
-| <kbd>Meta</kbd> + <kbd>Q</kbd> | Close |
+| <kbd>Meta</kbd> + <kbd>Q</kbd> or <kbd>Alt</kbd> + <kbd>F4</kbd> | Close |
 
 ### Layout
 
@@ -84,12 +85,30 @@ This needs `~/.config/i3/scripts/audio-device-switch` plus `pactl`, `wpctl`, `jq
 
 ### Workspaces
 
+There are six workspaces. Each one has a fixed monitor:
+
+| Workspace | Monitor | Go there | Send window there |
+|---|---|---|---|
+| **1** | first | <kbd>Meta</kbd> + <kbd>1</kbd> | <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd> |
+| **2** | first | <kbd>Meta</kbd> + <kbd>2</kbd> | <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>2</kbd> |
+| **3** | first | <kbd>Meta</kbd> + <kbd>3</kbd> | <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>3</kbd> |
+| **4** | first | <kbd>Meta</kbd> + <kbd>4</kbd> | <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd> |
+| **0** | second | <kbd>Meta</kbd> + <kbd>0</kbd> | <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>0</kbd> |
+| **11** | second | <kbd>Meta</kbd> + <kbd>ß</kbd> | <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>ß</kbd> |
+
+Sending a window keeps the focus where it is. Workspace 11 is on the key right of <kbd>0</kbd>: <kbd>ß</kbd> on a German keyboard, <kbd>-</kbd> on a US one.
+
 | Keys | Action |
 |---|---|
-| <kbd>Meta</kbd> + <kbd>1</kbd> … <kbd>4</kbd>, <kbd>0</kbd> | Go to workspace 1–4 or 0 |
-| <kbd>Meta</kbd> + the key right of <kbd>0</kbd> | Go to workspace 11 (<kbd>ß</kbd> on a German keyboard, <kbd>-</kbd> on a US one) |
-| the same with <kbd>Shift</kbd> | Send the window there, focus stays here |
-| <kbd>Meta</kbd> + <kbd>Tab</kbd> / <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>Tab</kbd> | Next / previous workspace on this monitor |
+| <kbd>Meta</kbd> + <kbd>Tab</kbd> | Next workspace on this monitor |
+| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>Tab</kbd> | Previous workspace on this monitor |
+
+> [!NOTE]
+> With only one monitor, all six workspaces are on it and the shortcuts stay the same. The panel hides empty workspaces unless they are currently visible.
+
+### KRunner
+
+Press <kbd>Meta</kbd> + <kbd>D</kbd> to open KRunner, type a few letters of a name and confirm with <kbd>Return</kbd>. Open windows are listed before apps, so you can use it both to jump to a window and to launch something.
 
 ### Apps and session
 
@@ -97,12 +116,13 @@ This needs `~/.config/i3/scripts/audio-device-switch` plus `pactl`, `wpctl`, `jq
 |---|---|
 | <kbd>Meta</kbd> + <kbd>Return</kbd> | Terminal |
 | <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> | Browser |
-| <kbd>Meta</kbd> + <kbd>D</kbd> | KRunner |
+| <kbd>Meta</kbd> + <kbd>D</kbd> | KRunner: find windows, launch apps |
+| <kbd>Alt</kbd> + <kbd>F1</kbd> | Application launcher (<kbd>Meta</kbd> alone opens nothing) |
 | <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> | Overview |
 | <kbd>Meta</kbd> + <kbd>P</kbd> | Switch audio output (optional) |
-| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> | Power profile |
-| <kbd>Meta</kbd> + <kbd>Ctrl</kbd> + <kbd>L</kbd> | Lock screen |
-| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> | Log out |
+| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> or the battery key | Power profile |
+| <kbd>Meta</kbd> + <kbd>Ctrl</kbd> + <kbd>L</kbd> or the lock key | Lock screen |
+| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> or <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Del</kbd> | Log out |
 
 ## 🔧 Customize
 
@@ -155,4 +175,9 @@ cp -a ~/.local/state/kde-i3-setup/<timestamp>/. ~/.config/
 ```
 
 The scripts' messages and code comments are in German.
+
+## 🤖 Made with Claude
+
+A large part of this project was created with [Claude](https://claude.com/claude-code), Anthropic's AI assistant.
+
 # KDE_I3_SCRITP
