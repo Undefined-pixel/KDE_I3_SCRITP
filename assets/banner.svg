@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" role="img" aria-label="KDE Plasma, i3 style: tiled windows, the active one with a blue border">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1e27"/><stop offset="1" stop-color="#262b38"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".72" cy=".45" r=".55">
+      <stop offset="0" stop-color="#5294e2" stop-opacity=".28"/><stop offset="1" stop-color="#5294e2" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="440" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="440" rx="18" fill="url(#glow)"/>
+
+  <g font-family="Inter, 'Noto Sans', 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="64" y="178" font-size="58" font-weight="700" fill="#fff">KDE Plasma</text>
+    <text x="64" y="246" font-size="58" font-weight="700" fill="#5294e2">i3 style</text>
+    <text x="64" y="296" font-size="21" fill="#b0b5bd">Tiling, shortcuts and workspaces</text>
+    <text x="64" y="325" font-size="21" fill="#b0b5bd">with a single script</text>
+  </g>
+
+  <!-- Screen -->
+  <rect x="520" y="48" width="624" height="344" rx="10" fill="#12141a" stroke="#383c4a" stroke-width="2"/>
+
+  <!-- Windows -->
+  <g fill="#1f232d" stroke="#383c4a" stroke-width="2">
+    <rect x="841" y="58" width="293" height="140" rx="3"/>
+    <rect x="841" y="208" width="141" height="140" rx="3"/>
+    <rect x="993" y="208" width="141" height="140" rx="3"/>
+  </g>
+  <rect x="530" y="58" width="301" height="290" rx="3" fill="#1f232d" stroke="#5294e2" stroke-width="3"/>
+
+  <!-- Terminal -->
+  <g font-family="'JetBrains Mono', 'DejaVu Sans Mono', Consolas, monospace" font-size="14">
+    <text x="548" y="90" fill="#e6e9ef"><tspan fill="#5294e2">$</tspan> ./setup_kde.py</text>
+    <g fill="#8f96a3">
+      <text x="548" y="120"><tspan fill="#7fc98b">==&gt;</tspan> Krohnkite läuft</text>
+      <text x="548" y="144"><tspan fill="#7fc98b">==&gt;</tspan> Tastenkürzel setzen</text>
+      <text x="548" y="168"><tspan fill="#7fc98b">==&gt;</tspan> Fertig</text>
+    </g>
+    <text x="548" y="198" fill="#5294e2">$</text>
+  </g>
+  <rect x="564" y="186" width="8" height="15" fill="#5294e2"/>
+
+  <!-- Other windows -->
+  <g fill="#3b4152">
+    <rect x="859" y="78" width="120" height="10" rx="5" fill="#59627a"/>
+    <rect x="859" y="102" width="240" height="7" rx="3"/><rect x="859" y="119" width="214" height="7" rx="3"/>
+    <rect x="859" y="136" width="232" height="7" rx="3"/><rect x="859" y="153" width="150" height="7" rx="3"/>
+    <rect x="857" y="226" width="62" height="9" rx="4" fill="#59627a"/>
+    <rect x="857" y="248" width="106" height="7" rx="3"/><rect x="857" y="265" width="84" height="7" rx="3"/>
+    <rect x="857" y="282" width="98" height="7" rx="3"/>
+    <rect x="1012" y="304" width="16" height="26" rx="2"/><rect x="1036" y="280" width="16" height="50" rx="2"/>
+    <rect x="1060" y="290" width="16" height="40" rx="2"/><rect x="1084" y="246" width="16" height="84" rx="2" fill="#59627a"/>
+  </g>
+
+  <!-- Panel -->
+  <path d="M521 358h622v24a9 9 0 0 1-9 9H530a9 9 0 0 1-9-9z" fill="#262b38"/>
+  <g font-family="Inter, 'Noto Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" text-anchor="middle">
+    <rect x="530" y="363" width="50" height="23" rx="3" fill="#5294e2"/>
+    <text x="543" y="379" fill="#fff">1</text><rect x="556" y="368" width="13" height="13" rx="3" fill="#fff" opacity=".85"/>
+    <text x="602" y="379" fill="#cfd3da">2</text><rect x="614" y="368" width="13" height="13" rx="3" fill="#e2a052"/>
+    <text x="654" y="379" fill="#cfd3da">3</text><rect x="666" y="368" width="13" height="13" rx="3" fill="#7fc98b"/>
+    <rect x="692" y="363" width="50" height="23" rx="3" fill="none" stroke="#8b8b8b"/>
+    <text x="706" y="379" fill="#cfd3da">0</text><rect x="718" y="368" width="13" height="13" rx="3" fill="#c583d6"/>
+  </g>
+</svg>
