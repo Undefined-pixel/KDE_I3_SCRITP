@@ -30,7 +30,7 @@
 | 🪟 **Real tiling** | [Krohnkite](https://codeberg.org/anametologin/Krohnkite) with a binary tree layout: a new window splits the focused one, side by side or stacked. |
 | ⌨️ **i3 shortcuts** | Focus, move, resize and workspaces are where i3 has them. Conflicting KDE shortcuts are cleared. |
 | 🖥️ **Workspaces per monitor** | Every workspace belongs to a fixed monitor (KWin 6.7 or newer). |
-| 🎨 **Borders, not title bars** | The active window gets a blue border, including Brave and Firefox. |
+| 🎨 **Borders, not title bars** | The active window gets a blue border. With KWin 6.8 or newer, this includes newly installed apps that ask for no border. |
 | 🔢 **Workspaces in the panel** | Numbers and running apps replace the KDE pager. |
 | 🖱️ **Focus follows the mouse** | And `Meta+D` lists open windows before apps to launch. |
 
@@ -44,7 +44,7 @@
 Run the script as your **normal user inside a running Plasma session**. You can run it as often as you like.
 
 > [!NOTE]
-> `sudo` is only used to install WezTerm if it is missing.
+> On Arch and CachyOS, both scripts check for the packages they need and install missing ones with `pacman`. `setup_kde.py` also installs WezTerm if it is missing. `sudo` is only used for that, and `pacman` asks before installing anything.
 
 > [!TIP]
 > Close Brave before running the script, otherwise it cannot switch to the KDE border. Firefox picks it up on its next start.
@@ -53,7 +53,7 @@ Run the script as your **normal user inside a running Plasma session**. You can 
 <summary><b>Optional: switch the audio output with Meta+P</b></summary>
 <br>
 
-This needs `~/.config/i3/scripts/audio-device-switch` plus `pactl`, `wpctl`, `jq` and `notify-send`. If anything is missing, the script skips this part and sets up the rest.
+This needs `~/.config/i3/scripts/audio-device-switch` plus `pactl`, `wpctl`, `jq` and `notify-send`. If the script exists, missing tools are installed. Without it, this part is skipped and the rest is set up.
 
 </details>
 

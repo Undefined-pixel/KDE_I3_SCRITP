@@ -5,8 +5,8 @@
     ./setup_kde.py -n    nur anzeigen, was passieren würde (dry-run)
 
 Muss als normaler User in einer laufenden Plasma-Sitzung gestartet werden.
-Krohnkite landet in ~/.local/share/kwin/scripts. sudo wird nur gebraucht, wenn
-WezTerm noch fehlt und installiert werden muss.
+Krohnkite landet in ~/.local/share/kwin/scripts. Fehlende Pakete werden auf Arch und
+CachyOS mit pacman nachinstalliert, nur dafür wird sudo gebraucht.
 Vorher werden kwinrc, kglobalshortcutsrc, breezerc, kwinrulesrc, kdeglobals und die Leisten nach
 ~/.local/state/kde-i3-setup/<zeit>/ gesichert.
 """
@@ -47,6 +47,20 @@ WORKSPACES = {
 SECOND_SCREEN = ["0", "11"]
 # Früher angelegte Workspaces, die wieder gelöscht werden (Fenster rücken auf den Nachbarn)
 REMOVED_WORKSPACES = ["5", "6", "7", "8", "9"]
+
+# Pakete (Arch, CachyOS), ohne die es nicht geht
+PACKAGES = [
+    "kwin", "plasma-workspace", "libplasma", "kirigami", "breeze", "powerdevil",
+    "kglobalacceld",
+    "kpackage",      # kpackagetool6
+    "kconfig",       # kreadconfig6, kwriteconfig6
+    "kservice",      # kbuildsycoca6
+    "glib2",         # gdbus
+    "libxkbcommon",  # Zeichen der Zahlenreihe
+]
+# Nur für Meta+P, falls es das Audio-Script gibt: pactl, wpctl, jq, notify-send
+AUDIO_SCRIPT = CONFIG / "i3/scripts/audio-device-switch"
+AUDIO_PACKAGES = ["libpulse", "wireplumber", "jq", "libnotify"]
 
 # Das erste installierte Programm gewinnt.
 TERMINALS = [
@@ -163,6 +177,17 @@ WINDOW_RULE = {
     "maximizevert": "false",
     "maximizevertrule": "2",
     "wmclassmatch": "0",   # gilt für alle Fenster
+}
+# Manche Programme (z.B. ChatGPT) verlangen, dass KWin keinen Rahmen zeichnet. Diese
+# Regel zeichnet ihn trotzdem, auch bei künftig installierten Programmen. Ab KWin 6.8,
+# ältere Versionen ignorieren sie.
+FRAME_RULE_ID = "c2d7a9e4-58b1-4f36-8c0d-7e94b15f2a60"
+FRAME_RULE = {
+    "Description": "i3-Rahmen für alle Programme",
+    "decorationpolicy": "server",
+    "decorationpolicyrule": "2",  # erzwingen
+    "types": "1",          # nur normale Fenster, keine Menüs, Dialoge, Splash-Screens
+    "wmclassmatch": "0",
 }
 
 # Zwei Dinge, die Krohnkite und KWin fehlen: feste Zuordnung von Workspaces zu
@@ -511,9 +536,35 @@ def first_installed(candidates):
 
 # --- Schritte --------------------------------------------------------------
 
+def missing_packages(packages):
+    """Fehlende Pakete. Ersatzpakete ("provides", z.B. aus dem AUR) zählen mit."""
+    if not shutil.which("pacman"):
+        return []  # anderes System: check_environment prüft die Befehle selbst
+    result = subprocess.run(["pacman", "-T", *packages], capture_output=True, text=True)
+    if result.returncode not in (0, 127):  # 127 = es fehlt etwas
+        die(f"pacman konnte die Pakete nicht prüfen: {result.stderr.strip()}")
+    return result.stdout.split()
+
+
+def install_packages(packages):
+    """Gibt False zurück, wenn die Installation nicht geklappt hat."""
+    if not packages:
+        return True
+    step(f"Pakete installieren: {' '.join(packages)}")
+    if DRY:
+        return True
+    if not shutil.which("sudo"):
+        print(f"    !! sudo fehlt, bitte als root: pacman -S --needed {' '.join(packages)}")
+        return False
+    return subprocess.run(["sudo", "pacman", "-S", "--needed", *packages]).returncode == 0
+
+
 def check_environment():
     if os.geteuid() == 0:
         die("bitte als normaler User starten, nicht mit sudo")
+    if not install_packages(missing_packages(PACKAGES)):
+        die("benötigte Pakete wurden nicht installiert. Bei veralteten Paketlisten hilft\n"
+            "        'sudo pacman -Syu', danach das Script noch einmal starten.")
     missing = [c for c in ("kpackagetool6", "kwriteconfig6", "kreadconfig6", "gdbus",
                            "kbuildsycoca6") if not shutil.which(c)]
     if missing:
@@ -686,12 +737,12 @@ def install_workspace_widget():
         print("    Anzeige aktualisiert: sichtbar nach dem nächsten Anmelden")
 
 
-def install_wezterm():
-    if shutil.which("wezterm"):
-        return
-    step("WezTerm installieren")
-    if not DRY and subprocess.run(["sudo", "pacman", "-S", "--needed", "wezterm"]).returncode:
+def install_extras():
+    """Pakete, ohne die nur einzelne Funktionen fehlen."""
+    if not shutil.which("wezterm") and not install_packages(["wezterm"]):
         print("    nicht installiert, es wird ein anderes Terminal verwendet")
+    if os.access(AUDIO_SCRIPT, os.X_OK) and not install_packages(missing_packages(AUDIO_PACKAGES)):
+        print("    nicht installiert, Meta+P bleibt eventuell ohne Funktion")
 
 
 def write_config(filename, groups):
@@ -709,7 +760,7 @@ def write_config(filename, groups):
 
 
 def write_window_rule():
-    """Farbschema und KWin-Regel anlegen, vorhandene Regeln bleiben erhalten."""
+    """Farbschema und KWin-Regeln anlegen, vorhandene Regeln bleiben erhalten."""
     changed = []
     scheme = DATA / "color-schemes/I3Border.colors"
     if not scheme.exists() or scheme.read_text() != BORDER_SCHEME:
@@ -719,6 +770,7 @@ def write_window_rule():
             scheme.write_text(BORDER_SCHEME)
     return changed + write_config("kwinrulesrc", {
         WINDOW_RULE_ID: WINDOW_RULE,
+        FRAME_RULE_ID: FRAME_RULE,
         **rule_list(),
     })
 
@@ -740,8 +792,7 @@ def rule_list():
     rules = [r for r in keys.get("rules", "").split(",") if r] or [
         g for g in re.findall(r"^\[([^\]]+)\]$", text, re.M)
         if g != "General" and not g.startswith("$")]
-    if WINDOW_RULE_ID not in rules:
-        rules.append(WINDOW_RULE_ID)
+    rules += [r for r in (WINDOW_RULE_ID, FRAME_RULE_ID) if r not in rules]
     return {"General": {"count": str(len(rules)), "rules": ",".join(rules)}}
 
 
@@ -890,9 +941,8 @@ def start_krohnkite(restart):
 
 def audio_switch_entry():
     """Startdatei für das vorhandene i3-Script (bindsym $mod+p)."""
-    script = CONFIG / "i3/scripts/audio-device-switch"
     needed = ("pactl", "wpctl", "jq", "notify-send")
-    if not os.access(script, os.X_OK) or not all(map(shutil.which, needed)):
+    if not os.access(AUDIO_SCRIPT, os.X_OK) or not all(map(shutil.which, needed)):
         print("    Meta+P übersprungen: audio-device-switch oder pactl/wpctl/jq/notify-send fehlt")
         return None
     name = "i3-audio-device-switch.desktop"
@@ -900,7 +950,7 @@ def audio_switch_entry():
         path = DATA / "applications" / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("[Desktop Entry]\nType=Application\nName=Audio-Ausgabe wechseln\n"
-                        f'Exec="{script}"\nIcon=audio-volume-high\nNoDisplay=true\n')
+                        f'Exec="{AUDIO_SCRIPT}"\nIcon=audio-volume-high\nNoDisplay=true\n')
         run("kbuildsycoca6")
     return name
 
@@ -1072,7 +1122,7 @@ def main():
     backup()
     upgraded = install_krohnkite()
     patched = patch_krohnkite()
-    install_wezterm()
+    install_extras()
     split_changed = install_i3split()
     restart = write_settings() or split_changed or upgraded or patched
     setup_desktops()
